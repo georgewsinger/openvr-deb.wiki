@@ -1,2 +1,2 @@
-- [Google](google.com)
-- [Apple](apple.com)
+[Google](google.com)
+[Apple](apple.com)
