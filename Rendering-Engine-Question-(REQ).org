@@ -1,0 +1,100 @@
+*  The Simula rendering engine question (DRAFT).                  :@Decision:
+
+*The first thing to decide is how Simula should implement its new rendering engine.[fn:1]* The second thing to decide is whether it should happen immediately, next month, or the month after. This decision is only concerned with the former question.
+
+*Information gathering.* Things enclosed in parentheses represent data that once obtained could widly swing the decision outcome.
+
+*Believability-weighted decisions.* Rather than lying about probabilities to accomodate the other person's point of view, we should say what we actually think and then weight our points of view afterwards (Dalio calls this "believability-weighted decision making"). I have a better grasp on the high-level and long-term considerations of Simula, but, i.e., David has a better grasp on the actual engineering considerations given he's responsible for most of the code. I think my weight on this decision (as project founder) is probably 0.3, versus the engineers (at least those who have written most of the code) at 0.7.
+
+[fn:1] This question is conditioned on the assumption that a rendering engine is necessary.
+
+**  Create Haskell bindings for existing low-level rendering engine (𝓟 = 0.62).
+- ↑This option takes the shortest amount of time.
+  - *(TODO: I assume this is true but is it actually^?)*
+  - The largest risk Simula faces is not how long it will take to perfect but whether or not it is useful to a small group of people in the first place. This option best derisks that consideration.
+- ↑This is a reversible option; it's easier to go from writing bindings to a total rewrite than vice-versa.
+- ↑Avoids rewriting large portions of Simula.
+- ↑Keeps Haskell (the most beautiful language) as our primary implementation language.
+- ↓Writing bindings is time consuming, and almost all libraries that we need for this project are non-Haskell.
+  - Writing bindings can be automated -- by machine or by human.
+  - *(TODO: 80% confidence interval for how long it would take to write bindings for an existing rendering engine? My guess is [2 weeks, 4 weeks].)*
+
+*** Schell Comments
+
+#+BEGIN_QUOTE
+Obvious VR engine choices would be Unreal, Unity or GDX. These engines don't have any bindings for Haskell yet and starting fresh will be difficult since they're all written in C++. Haskell only binds to C so any C++ libs have to be wrapped/shimmed before being bound to. If you choose this route there are some new tools that may ease that difficulty (https://github.com/wavewave/fficxx). Devs have different tolerance levels for pain so the wrapping process may not be as frustrating for some.
+#+END_QUOTE
+
+**  Re-write Simula from scratch in C, C++, or Rust using an existing low-level rendering engine (𝓟 = 0.31).
+- *↑The person who wrote more than 90% of the code thinks this is a good idea.*
+- ↑Simple tasks in Simula are taking weeks to implement.
+  - We can still refactor the bad parts of Simula /in Haskell/.
+- ↑Most of Simula's important bugs are coming from rendering errors.
+  - Controller rendering is messed up.
+  - Windows render in front of rays.
+- ↓Rewrites are bad.
+  - Joel Spolsky writes that rewriting code bases is the [[https://www.joelonsoftware.com/2000/04/06/things-you-should-never-do-part-i/]["single worst strategic mistake"]] that a software project can make.
+  - Almost everyone interviewed in [[http://one-shore.com/aaron/books/coders-at-work.pdf][Coders at Work]] expresses severe skepticism for total code rewrites (search for "rewrite" in the PDF to find quote snippets across the industry).
+  - Simula itself is a rewrite.
+- ↓Haskell is the most beautiful programming language.
+- ↓Learning Rust adds to the complexity of the project.
+  - Learning Rust could also be interesting.
+- ↓Haskell community has the smartest generic programmers.
+- ↑Haskell community lacks VR and graphics programmers in the large.
+- ↑Haskell might not be compatible with ARM.
+- ↑Haskell has a theoretical performance upper bound 
+  - We haven't haven't run into this yet.
+- *(TODO: 80% confidence interval for how long it would take to rewrite Simula from scratch: [1.5 months, 4 months]. )*
+ 
+*** Schell Comments
+
+#+BEGIN_QUOTE
+A rewrite in Rust is going to see the team paying a lot of pioneering tax. The choice of Haskell already incurred that tax. Repaying that tax might be worth it in the long run but I thought I'd mention it. Here is an AMA that Kyren from Chucklefish did that I think skews the argument in Rust's favor (https://www.reddit.com/r/haskellgamedev/comments/78hlju/chucklefish_lead_developer_ama_on_rrust/).
+
+A rewrite in C/C++ is going to see the team fixing lots of bugs that Haskell would have ruled out. Again, it might be worth it in the short term if rampant mutation is what's needed for rapid prototyping (though Haskell is also capable of this). It might be worth it in the long term if the support and ecosystem of the VR community outweigh Haskell's abstraction and safety wins.
+
+I've felt for a long time that Haskell needs a big win in the graphics space to prove that it's viable. Once that happens it would follow that the ecosystem would thrive and we'd have lots of support and lots of options. If Simula gets rewritten in another language it may be a good example of why we don't have a thriving graphics ecosystem - the chicken never lays the egg. It would definitely be a sad day for Haskell but it could possibly be good day for Simula.
+#+END_QUOTE
+
+*** Ludvig Comments
+#+BEGIN_QUOTE
+ @sudoreboot:matrix.org Reading Schell's input on the rendering rewrite, I don't think it can be overstated how valuable an actively developed and working Haskell rendering pipeline for 3D/VR would be to the Haskell ecosystem.
+
+ Furthermore I think relying on the big VR engines wolud be a mistake. It may or may not be a shortcut to getting Simula to a working state, but building the whole project around non-free software would almost defeat the purpose of creating what amounts to a Linux VR desktop environment.
+ @sudoreboot:matrix.org where bigVREngines = [UnrealEngine, Unity3D, _]
+
+#+END_QUOTE
+
+**  Use existing Haskell rendering engine (𝓟 = 0.05).
+- ↓[[https://wiki.haskell.org/LambdaCubeEngine][LambdaCube]] seems to be an inactive project and appears glitchy in videos.
+- ↓[[http://www.hgamer3d.org/]["HGamer3D is not feature complete for the purpose of creating more advanced games."]]
+  - Animated Characters not available
+  - Scene Loadingnot available
+  - Particle Effects	not available
+  - Path Finding	not available
+  - Networking	not available
+  - Physics not available
+- ↓Schell's 2D bindings [[https://github.com/haskell-game/sdl2][SDL2]] appears to only support 2D rendering.
+- (*TODO: Have discussion with Schell and/or determine if other Haskell rendering engines aren't available.*)
+*** Schell Comments
+#+BEGIN_QUOTE
+I would advise against using LambdaCube. It's a very cool piece of technology but it is an "all-in" graphics platform. It is very complicated. It's less of a library and more of a language (haskell-dialect) with its own compiler. For that reason the team will be paying a lot of pioneering tax as well as having to write much of the features one of the big VR engines already has (loading models, scenes, ray picking).
+
+I don't have any experience with HGamer3D, but it looks like it's mostly bindings to Urho3D. If Urho3D provides what Simula needs then the team might save considerable time by fleshing out HGamer3D's bindings with whatever features are missing. This approach would be a mix of options 1 & 3. Beware - pioneering tax ahead. It looks like HGamer3D uses some esoteric tech (could be a win though?).
+
+My engines (gelatin and odin-engine) are both 2D. There's nothing keeping gelatin from providing 3D rendering, though. That said there's no support for it ATM, let alone any ray picking or model/scene loading. They're also written in terms of OpenGL, which afaik are not acceptable for VR on Linux. A Vulkan backend is possible but again, that's lots of work.
+
+SDL2 is compatible with VR (via the 2.0.6 Vulkan release), but it's a windowing library that provides a graphics context. It has a built in 2D rendering engine that would not serve Simula's goals. It's a good choice for getting the app up and running but it doesn't give you any features beyond that.
+#+END_QUOTE
+
+**  Write Haskell rendering engine from scratch (𝓟 = 0.01).
+- ↓Writing a feature-complete Haskell rendering engine from scratch would take 6 months or more (P > 0.25).
+  - There's an outside chance this doesn't take as long as we think.
+- ↑Building the rendering engine from scratch allows us to have total understanding of the system and tailor it perfectly to 3D window management.
+*** Schell Comments
+
+#+BEGIN_QUOTE
+Correct me if I'm wrong but this is essentially what has organically happened with Simula. I see this approach as a process of formalizing the current rendering needs of Simula and possibly extracting the existing rendering code out into its own Haskell library. This would reduce the dependencies (eliminating the VR ones) and isolate the rendering issues. It would also allow more developers to contribute.
+
+I like this approach because it's already half done! I would like to see some more discussion here, specifically around what the current challenges are (and have been). I'd like to see the rendering bugs that are mentioned in the draft logged in Simula's github issues. A semi-formal spec of Simula's rendering requirements would also guide a decision made in favor of the other choices (which engine to bind to, which language to rewrite in, etc).
+#+END_QUOTE
