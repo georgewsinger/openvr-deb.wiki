@@ -1,6 +1,0 @@
-* Test Header
-- [X] Test list
-- [ ] Test
-
-Test $2 + 2 = 4$ latex.
-
