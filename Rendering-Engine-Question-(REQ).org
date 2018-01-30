@@ -101,3 +101,11 @@ I like this approach because it's already half done! I would like to see some mo
 
 1. [X] *Test 1.* asdf
 2. [ ] *Test 2.* asdf
+
+[[https://g.gravizo.com/svg?
+  digraph G {
+    "Simula" -> "OpenGL ES"; "OpenGL ES" -> "Vulkan External Memory Objects" [label="inefficient buffer passing"];
+    "Vulkan External Memory Objects" -> "nvidia-387";
+    "Vulkan External Memory Objects" -> "mesa/AMD driver" [style=dashed, color=grey, label="buggy"];
+  }
+][]]
