@@ -98,3 +98,5 @@ Correct me if I'm wrong but this is essentially what has organically happened wi
 
 I like this approach because it's already half done! I would like to see some more discussion here, specifically around what the current challenges are (and have been). I'd like to see the rendering bugs that are mentioned in the draft logged in Simula's github issues. A semi-formal spec of Simula's rendering requirements would also guide a decision made in favor of the other choices (which engine to bind to, which language to rewrite in, etc).
 #+END_QUOTE
+
++*Test strikethrough*.+
